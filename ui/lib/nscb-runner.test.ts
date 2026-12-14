@@ -75,6 +75,17 @@ describe('compress', () => {
         ]);
     });
 
+    it('block compression adds --block', () => {
+        expect(buildArgs('compress', ['H:/game.nsp'], { level: 18, block: true }, KEYS)).toEqual([
+            '-z', 'H:/game.nsp',
+            '--level', '18',
+            '--block',
+            '-o', 'H:',
+            '--keys', KEYS,
+        ]);
+        expect(buildArgs('compress', ['H:/game.nsp'], { block: false }, KEYS)).not.toContain('--block');
+    });
+
     it('single file with custom output dir', () => {
         expect(buildArgs('compress', ['H:/game.nsp'], { output: 'D:/out' }, KEYS)).toEqual([
             '-z', 'H:/game.nsp',

@@ -54,6 +54,7 @@ export function buildArgs(operation: string, files: string[], options: Record<st
         case 'compress':
             args.push('-z', ...files);
             if (options.level != null) args.push('--level', String(options.level));
+            if (options.block) args.push('--block');
             break;
         case 'decompress':
             args.push('--decompress', ...files);

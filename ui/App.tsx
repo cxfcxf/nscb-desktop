@@ -588,6 +588,16 @@ function CompressOptions({ options, setOption }: { options: Record<string, any>;
                         {levelLabel(level)}
                     </span>
                 </div>
+                <div className="option-group">
+                    <Toggle
+                        checked={!!options.block}
+                        onChange={(v) => setOption('block', v)}
+                        label="Block Compression"
+                    />
+                    <span className="option-description">
+                        Emulators can load block-compressed files without decompressing them first; solid (off) is slightly smaller
+                    </span>
+                </div>
             </div>
         </div>
     );
