@@ -44,6 +44,14 @@ Built with Tauri v2 + React + Vite. Powered by [nscb_rust](https://github.com/cx
 - **Linux**: WebKitGTK 4.1, libayatana-appindicator3
 - **macOS**: macOS 11.0+
 
+### macOS: "NSCB Desktop is damaged and can't be opened"
+
+The app is not signed with an Apple Developer ID, so macOS quarantines the download and shows this message instead of the usual "unidentified developer" prompt. The app is not actually damaged. After moving it to Applications, clear the quarantine flag once in Terminal:
+
+```bash
+xattr -rd com.apple.quarantine "/Applications/NSCB Desktop.app"
+```
+
 ## Usage
 
 1. Run the app directly (standalone portable exe), or use the platform installer.
