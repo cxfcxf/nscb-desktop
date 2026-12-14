@@ -348,6 +348,19 @@ describe('nutdb-refresh', () => {
         // This is fine: the runner ensures keysPath=null for nutdb ops.
     });
 
+    it('passes --nutdb-url to rename and lookup when set', () => {
+        const url = 'https://example.com/titledb/US.en.json';
+        expect(buildArgs('renamef', ['D:/Games'], { renmode: 'force', nutdbUrl: url }, KEYS)).toEqual([
+            '--renamef', 'D:/Games', '--renmode', 'force', '--nutdb-url', url, '--keys', KEYS,
+        ]);
+        expect(buildArgs('nutdb-lookup', [], { titleId: '0100000000010000', nutdbUrl: url }, null)).toEqual([
+            '--nutdb-lookup', '0100000000010000', '--nutdb-url', url,
+        ]);
+        expect(buildArgs('nutdb-lookup', [], { titleId: '0100000000010000' }, null)).toEqual([
+            '--nutdb-lookup', '0100000000010000',
+        ]);
+    });
+
     it('appends --nutdb-url when nutdbUrl option is set', () => {
         const url = 'https://gh-proxy.org/https://raw.githubusercontent.com/blawar/titledb/master/US.en.json';
         expect(buildArgs('nutdb-refresh', [], { nutdbUrl: url }, null)).toEqual([
