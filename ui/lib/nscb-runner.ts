@@ -97,6 +97,7 @@ export function buildArgs(operation: string, files: string[], options: Record<st
             if (options.addlangue) args.push('--addlangue', options.addlangue);
             if (options.noversion) args.push('--noversion', options.noversion);
             if (options.dlcrname) args.push('--dlcrname', options.dlcrname);
+            if (options.nutdbUrl) args.push('--nutdb-url', options.nutdbUrl);
             break;
         case 'nutdb-refresh':
             args.push('--nutdb-refresh');
@@ -104,6 +105,7 @@ export function buildArgs(operation: string, files: string[], options: Record<st
             break;
         case 'nutdb-lookup':
             args.push('--nutdb-lookup', options.titleId);
+            if (options.nutdbUrl) args.push('--nutdb-url', options.nutdbUrl);
             break;
         case 'verify':
             if (options.filelistPath) {
@@ -232,7 +234,22 @@ export class NscbRunner extends Emitter {
             ? await this.resolveKeysPath()
             : null;
         const tempDir = await invoke<string>('get_setting', { key: 'tempDir' }).catch(() => '');
-        return buildArgs(operation, files, { ...options, tempDir }, keysPath);
+        const nutdbUrl = options.nutdbUrl ?? await this.resolveNutdbUrl();
+        return buildArgs(operation, files, { ...options, tempDir, nutdbUrl }, keysPath);
+    }
+
+    /**
+     * NUTDB URL from Settings, built the same way as "Refresh NUTDB Cache":
+     * the proxy prefix plus the custom URL (or the default one). Empty when
+     * neither is set, so the backend keeps its own default. Rename and lookup
+     * can refresh the cache, so they must get the same URL as the refresh.
+     */
+    private async resolveNutdbUrl(): Promise<string> {
+        const get = (key: string) => invoke<string>('get_setting', { key }).catch(() => '');
+        const [custom, proxy] = await Promise.all([get('nutdbUrl'), get('proxy')]);
+        if (!custom && !proxy) return '';
+        const base = custom || 'https://raw.githubusercontent.com/blawar/titledb/master/US.en.json';
+        return proxy ? proxy + base : base;
     }
 
     private computeVerifyOutputPath(filelistPath: string): string {
