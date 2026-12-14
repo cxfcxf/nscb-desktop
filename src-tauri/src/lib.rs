@@ -42,15 +42,39 @@ fn app_root_dir() -> Result<std::path::PathBuf, String> {
     }
 }
 
+/// Backend binary, keys and settings live in the app's local data dir so they
+/// survive reboots (the temp dir is cleared on tmpfs systems).
 fn app_tools_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    let temp_dir = app
+    let tools_dir = app
         .path()
-        .temp_dir()
-        .map_err(|e| format!("Failed to resolve temp dir: {e}"))?;
-    let tools_dir = temp_dir.join("nscb-desktop-tools");
+        .app_local_data_dir()
+        .map_err(|e| format!("Failed to resolve app data dir: {e}"))?
+        .join("tools");
     std::fs::create_dir_all(&tools_dir)
         .map_err(|e| format!("Failed to create tools dir: {e}"))?;
+
+    static MIGRATED: OnceLock<()> = OnceLock::new();
+    MIGRATED.get_or_init(|| migrate_legacy_tools_dir(app, &tools_dir));
     Ok(tools_dir)
+}
+
+/// Copy files from the old temp-dir location that the new dir does not have
+/// yet. Copies rather than moves, so older app versions keep working.
+fn migrate_legacy_tools_dir(app: &tauri::AppHandle, tools_dir: &std::path::Path) {
+    let Ok(temp_dir) = app.path().temp_dir() else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(temp_dir.join("nscb-desktop-tools")) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let dst = tools_dir.join(entry.file_name());
+        if entry.path().is_file() && !dst.exists() {
+            if let Err(e) = std::fs::copy(entry.path(), &dst) {
+                eprintln!("Failed to migrate {}: {e}", entry.path().display());
+            }
+        }
+    }
 }
 
 fn nscb_exe_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
