@@ -157,6 +157,9 @@ fn run_nscb(app: tauri::AppHandle, operation: String, args: Vec<String>) -> Resu
         let mut cmd = Command::new(exe_path);
         cmd.args(args)
             .current_dir(work_dir)
+            // nscb_rust hides progress bars when stderr is not a terminal
+            // (it only forces them on Windows); the runner parses them.
+            .env("NSCB_FORCE_PROGRESS", "1")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
