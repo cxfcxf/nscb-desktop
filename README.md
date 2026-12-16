@@ -56,8 +56,10 @@ If the system temporary drive is short on space, open **Settings > Tools > Tempo
 ### Rename Notes
 
 - Basic and Advanced views share the same rename state.
-- DLC Naming modes: `Off`, `Full name`, `Tag mode`.
-- `Tag mode` appends `[DLC N]`; depending on metadata and rename mode, a resolved DLC name may still be used.
+- DLC Naming modes (`Off`, `Full name`, `Tag mode`; backend `--dlcrname false|true|tag`) control how a DLC file gets named. All three modes rename DLC files — none of them leaves a DLC file with its current filename.
+- `Off`: base-style naming. When NUTDB knows both names the DLC resolves as `Base Name [DLC Name]`. In `Force` mode the DLC's own entry is preferred (an update id falls back to the base game name); in the Skip modes an unknown DLC name falls back to a `DLC number N` placeholder.
+- `Full name`: Python-style full lookup (`Base Name [DLC Name]` when both names are known). In the Skip modes it behaves identically to `Off`.
+- `Tag mode`: in `Force` mode the resolved name is kept and `[DLC N]` is appended; in the Skip modes a resolved name is used where available and `[DLC N]` is the fallback.
 - The preview reflects backend-supported rename behavior; custom filename ordering is not currently supported.
 
 ## Development
